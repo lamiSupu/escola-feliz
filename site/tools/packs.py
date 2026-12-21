@@ -264,3 +264,28 @@ for _c,_v in MENU.items():
     _p=PACKS[_c]
     if 'd' not in _p: _p['d']=dict(zip(CORE,_p['t']))
     _p['d'].update(dict(zip(MENU_KEYS,_v)))
+
+# --- fase 2: frases de Exercícios / Caderno / Pequeninos (tools/tr2/lote*.txt) ---
+import glob as _glob, os
+_K2=[l.rstrip('\n') for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'tr2','keys.txt'),encoding='utf-8')]
+for _f in sorted(_glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),'tr2','lote*.txt'))):
+    _cur=None;_buf={}
+    for _ln in open(_f,encoding='utf-8'):
+        _ln=_ln.rstrip('\n')
+        if _ln.startswith('== '): _cur=_ln[3:].strip();_buf[_cur]=[];continue
+        if _cur and _ln.strip(): _buf[_cur].append(_ln)
+    for _c,_v in _buf.items():
+        assert len(_v)==len(_K2),(_f,_c,len(_v),len(_K2))
+        if _c not in PACKS: continue
+        _p=PACKS[_c]
+        if 'd' not in _p: _p['d']=dict(zip(CORE,_p['t']))
+        _p['d'].update({k:v for k,v in zip(_K2,_v) if k!='#skip'})
+
+# --- Pequeninos: 4 categorias novas (tools/tr2/peq.txt, "codigo|9 frases") ---
+_KP=['Iguais','Diferente','Sequências','Mais e menos','Qual é igual?','Qual é diferente?','O que vem a seguir?','Onde há mais?','Onde há menos?']
+for _ln in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'tr2','peq.txt'),encoding='utf-8'):
+    _ln=_ln.rstrip('\n')
+    if not _ln or _ln.startswith('#'): continue
+    _c,*_v=_ln.split('|')
+    assert len(_v)==len(_KP),(_c,len(_v))
+    if _c in PACKS: PACKS[_c]['d'].update(dict(zip(_KP,_v)))
